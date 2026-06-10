@@ -2,6 +2,8 @@
 const isStaticExport = process.env.STATIC_EXPORT === "1";
 
 const nextConfig = {
+  // Keep production builds within shared-host process limits.
+  experimental: { cpus: 1 },
   // Static export for Hostinger shared hosting (STATIC_EXPORT=1 npm run build).
   // Normal builds (Vercel/dev) keep SSR + API routes and full lint/type checks.
   ...(isStaticExport && {
