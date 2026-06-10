@@ -1,0 +1,26 @@
+# Hatari Security Services — Crawling & Indexing Policy
+# Valid from: 2026-06-10
+
+# Allow all crawlers
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /_next/
+Disallow: /*.json$
+
+# Specify sitemap
+Sitemap: https://hatarisecurity.ug/sitemap.xml
+
+# Crawl delay (optional, be friendly to bandwidth)
+Crawl-delay: 1
+
+# Standard search engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Slurp
+Allow: /

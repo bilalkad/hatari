@@ -1,0 +1,330 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * HATARI SECURITY SERVICES — design tokens.
+ * The site is DARK by default (a security firm at night-watch). The shadcn
+ * primitive variables below are mapped onto the brand's ink/charcoal + hatari-blue
+ * palette so shadcn components inherit the brand mood automatically.
+ */
+@layer base {
+  :root {
+    /* ---- shadcn primitives (HSL channels), tuned to the dark brand ---- */
+    --background: 240 4% 5%; /* ink #0B0B0C */
+    --foreground: 200 14% 96%; /* near-paper text on dark */
+    --card: 48 12% 10%; /* warm charcoal #1D1C17 */
+    --card-foreground: 200 14% 96%;
+    --popover: 210 17% 9%; /* steel #14181C */
+    --popover-foreground: 200 14% 96%;
+    --primary: 201 86% 45%; /* hatari-blue #1092D4 */
+    --primary-foreground: 240 6% 7%; /* ink text rides on blue for AA contrast */
+    --secondary: 210 14% 14%;
+    --secondary-foreground: 200 14% 96%;
+    --muted: 210 12% 14%;
+    --muted-foreground: 195 22% 72%; /* muted mist for captions */
+    --accent: 48 12% 12%;
+    --accent-foreground: 200 14% 96%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 200 14% 18%;
+    --input: 200 14% 20%;
+    --ring: 201 86% 45%; /* focus ring = hatari-blue */
+    --radius: 0.5rem;
+
+    /* ---- raw brand tokens (exact hex from the shield logo) ---- */
+    --ink: #0b0b0c;
+    --char: #1d1c17;
+    --steel: #14181c;
+    --hatari-blue: #1092d4;
+    --blue-deep: #0a6ba0;
+    --gold: #e8e929;
+    --gold-soft: #c9c734;
+    --laurel: #1b6748;
+    --laurel-lit: #2e9462;
+    --mist: #b6d6de;
+    --paper: #f4f6f7;
+    --line: rgba(182, 214, 222, 0.14);
+
+    /* perimeter "patrol" sweep angle (animated via @property) */
+    --patrol-angle: 0deg;
+
+    /* fixed header height — pages offset their first section by this */
+    --header-h: 4.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  /* main fills available height so the footer is pushed to the bottom */
+  main {
+    flex: 1 0 auto;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display), Oswald, sans-serif;
+    font-weight: 700;
+  }
+  /* Numerals / data: tabular figures, slightly wider tracking */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+  /* Visible, on-brand focus for keyboard users */
+  :focus-visible {
+    outline: 2px solid var(--hatari-blue);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  ::selection {
+    background: var(--hatari-blue);
+    color: var(--ink);
+  }
+}
+
+/*
+ * Registered custom property so the conic-gradient angle can be animated.
+ * Without @property the angle can't tween; supported browsers get the sweep,
+ * others fall back to a static perimeter line.
+ */
+@property --patrol-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@layer utilities {
+  /*
+   * STEP 8 — duotone treatment for real photography (ink shadows × hatari-blue
+   * highlights), so stock never reads as raw stock. Wrap an <img> with .duotone:
+   *   <div class="duotone-frame"><img class="duotone" .../></div>
+   * The image is desaturated; ::before lifts highlights toward blue (screen),
+   * ::after sinks shadows toward ink (multiply).
+   */
+  .duotone {
+    filter: grayscale(1) contrast(1.05) brightness(1.02);
+  }
+  .duotone-frame {
+    position: relative;
+    isolation: isolate;
+  }
+  .duotone-frame > .duotone {
+    position: relative;
+    z-index: 0;
+  }
+  .duotone-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, #1092d4, #0a6ba0);
+    mix-blend-mode: screen;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .duotone-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(180deg, rgba(11, 11, 12, 0.2), #0b0b0c);
+    mix-blend-mode: multiply;
+    opacity: 0.85;
+    pointer-events: none;
+  }
+
+  /*
+   * FORM FIELDS — arm-aware via CSS vars. Wrap a form in .form-dark (security,
+   * ink) or .form-light (recruitment, paper); the accent (--arm) tints the
+   * focus ring. Native inputs keep things accessible and lightweight.
+   */
+  .form-dark {
+    --field-bg: #1d1c17;
+    --field-text: #f4f6f7;
+    --field-border: rgba(182, 214, 222, 0.18);
+    --field-placeholder: #7e9098;
+    --arm: #1092d4;
+  }
+  .form-light {
+    --field-bg: #ffffff;
+    --field-text: #0b0b0c;
+    --field-border: rgba(11, 11, 12, 0.16);
+    --field-placeholder: #6b7280;
+    --arm: #2e9462;
+  }
+  .field-input {
+    width: 100%;
+    border-radius: 0.6rem;
+    border: 1px solid var(--field-border);
+    background: var(--field-bg);
+    color: var(--field-text);
+    padding: 0.65rem 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .field-input::placeholder {
+    color: var(--field-placeholder);
+  }
+  .field-input:focus {
+    border-color: var(--arm);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--arm) 28%, transparent);
+  }
+  .field-input[aria-invalid="true"] {
+    border-color: #ef4444;
+  }
+  .field-input[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, #ef4444 28%, transparent);
+  }
+  select.field-input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237e9098' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 1.1rem;
+    padding-right: 2.2rem;
+  }
+
+  /* category accordion (native <details>) — hide default marker, rotate chevron */
+  .cat-acc > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  .cat-acc > summary::-webkit-details-marker {
+    display: none;
+  }
+  .cat-acc__chev {
+    transition: transform 0.25s ease;
+  }
+  .cat-acc[open] .cat-acc__chev {
+    transform: rotate(180deg);
+  }
+
+  /* ---- SHIELD SYSTEM ---- */
+
+  /* Abstracted badge silhouette: chamfered top corners tapering to a point. */
+  .shield-clip {
+    clip-path: polygon(
+      8% 0%,
+      92% 0%,
+      100% 14%,
+      100% 60%,
+      50% 100%,
+      0% 60%,
+      0% 14%
+    );
+  }
+
+  /*
+   * .patrol — a thin light that travels the border of its container, ~6s loop.
+   * A rotating conic gradient is masked to a 1px ring so only the edge shows,
+   * giving the "sweep" of a perimeter patrol. Add to any positioned container.
+   */
+  .patrol {
+    position: relative;
+    isolation: isolate;
+  }
+  .patrol::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px; /* perimeter thickness */
+    background: conic-gradient(
+      from var(--patrol-angle),
+      transparent 0deg,
+      transparent 280deg,
+      var(--blue-deep) 320deg,
+      var(--hatari-blue) 345deg,
+      #d6f0ff 357deg,
+      transparent 360deg
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: patrol-rotate 6s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+  /* Static hairline so the edge is defined even before/without the sweep. */
+  .patrol::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid var(--line);
+    pointer-events: none;
+  }
+}
+
+/*
+ * SVG perimeter sweep used by <ShieldFrame>. The path is normalised to
+ * pathLength 100 with a 16-unit lit dash; the offset travels a full loop in 6s.
+ */
+@keyframes patrol-stroke {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+/* patrol animation: only on heroes + active nav (constrained per brief) */
+.patrol-line {
+  animation: patrol-stroke 6s linear infinite;
+  filter: drop-shadow(0 0 2px var(--patrol-color, var(--hatari-blue)));
+}
+/* Pause under reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .patrol-line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---- HOVER MOTION (150ms, restrained) ---- */
+.hover-lift {
+  transition: transform 150ms ease, border-color 150ms ease;
+}
+.hover-lift:hover {
+  transform: translateY(-4px);
+}
+
+.hover-accent-blue:hover {
+  border-color: rgba(16, 146, 212, 0.5);
+}
+
+.hover-accent-laurel:hover {
+  border-color: rgba(27, 103, 72, 0.5);
+}
+
+/* ---- COUNT-UP (for stats/numbers) ---- */
+@media (prefers-reduced-motion: reduce) {
+  /* Count-up skips animation if JS disabled or reduced-motion is set */
+  /* The CountUp component handles this, so no CSS fallback needed */
+}
+
+/* Respect reduced-motion: kill the patrol sweep and any parallax. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .patrol::before {
+    /* freeze the sweep into a quiet static edge */
+    background: none;
+    border: 1px solid var(--line);
+    padding: 0;
+  }
+}
